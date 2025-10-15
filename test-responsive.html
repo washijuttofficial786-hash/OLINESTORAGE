@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Design Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .info-box {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .device-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .info-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .info-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            color: #667eea;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .demo-section {
+            background: #f9f9f9;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+        
+        .demo-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        
+        .responsive-demo {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .demo-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        
+        .demo-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .demo-item .icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .breakpoint-indicator {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .breakpoint-indicator.mobile {
+            border-color: #51cf66;
+            background: #f0fff4;
+        }
+        
+        .breakpoint-indicator.tablet {
+            border-color: #ffd43b;
+            background: #fffbf0;
+        }
+        
+        .breakpoint-indicator.desktop {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .button-demo {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background: #5568d3;
+            transform: scale(1.05);
+        }
+        
+        .btn:active {
+            transform: scale(0.95);
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+            }
+            
+            .demo-section {
+                padding: 15px;
+            }
+            
+            .button-demo {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.3em;
+            }
+            
+            .info-box {
+                padding: 15px;
+            }
+            
+            .device-info {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 Responsive Design Demo</h1>
+        
+        <div class="info-box">
+            <h3 style="color: #667eea; margin-bottom: 15px;">🎯 Current Device Information</h3>
+            <p style="color: #666; margin-bottom: 15px;">This page automatically detects your device and displays optimized content.</p>
+            
+            <div class="device-info">
+                <div class="info-card">
+                    <div class="info-label">Screen Width</div>
+                    <div class="info-value" id="screen-width">-</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Screen Height</div>
+                    <div class="info-value" id="screen-height">-</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Device Type</div>
+                    <div class="info-value" id="device-type">-</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-label">Orientation</div>
+                    <div class="info-value" id="orientation">-</div>
+                </div>
+            </div>
+            
+            <div class="breakpoint-indicator" id="breakpoint">
+                <strong id="breakpoint-text">Loading...</strong>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>📐 Responsive Grid</h2>
+            <p style="color: #666; margin-bottom: 15px;">
+                This grid automatically adjusts columns based on your screen size.
+                <strong>Try resizing your browser!</strong>
+            </p>
+            
+            <div class="responsive-demo">
+                <div class="demo-item">
+                    <div class="icon">📱</div>
+                    <div>Mobile</div>
+                    <div style="font-size: 0.8em; opacity: 0.9;">≤ 480px</div>
+                </div>
+                <div class="demo-item">
+                    <div class="icon">📲</div>
+                    <div>Tablet</div>
+                    <div style="font-size: 0.8em; opacity: 0.9;">769-1024px</div>
+                </div>
+                <div class="demo-item">
+                    <div class="icon">💻</div>
+                    <div>Desktop</div>
+                    <div style="font-size: 0.8em; opacity: 0.9;">≥ 1025px</div>
+                </div>
+                <div class="demo-item">
+                    <div class="icon">🖥️</div>
+                    <div>Large</div>
+                    <div style="font-size: 0.8em; opacity: 0.9;">≥ 1440px</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>🎨 Adaptive Buttons</h2>
+            <p style="color: #666; margin-bottom: 15px;">
+                On mobile, buttons stack vertically. On desktop, they appear inline.
+            </p>
+            
+            <div class="button-demo">
+                <button class="btn">Button 1</button>
+                <button class="btn">Button 2</button>
+                <button class="btn">Button 3</button>
+                <button class="btn">Button 4</button>
+            </div>
+        </div>
+        
+        <div class="demo-section">
+            <h2>✨ Features Demonstrated</h2>
+            <ul style="list-style: none; padding: 0;">
+                <li style="padding: 10px; background: white; margin-bottom: 10px; border-radius: 8px;">
+                    ✅ <strong>Fluid layouts</strong> - Content adjusts to any screen size
+                </li>
+                <li style="padding: 10px; background: white; margin-bottom: 10px; border-radius: 8px;">
+                    ✅ <strong>Flexible grids</strong> - Columns adapt automatically
+                </li>
+                <li style="padding: 10px; background: white; margin-bottom: 10px; border-radius: 8px;">
+                    ✅ <strong>Responsive typography</strong> - Text scales appropriately
+                </li>
+                <li style="padding: 10px; background: white; margin-bottom: 10px; border-radius: 8px;">
+                    ✅ <strong>Touch-optimized</strong> - Larger buttons on mobile
+                </li>
+                <li style="padding: 10px; background: white; margin-bottom: 10px; border-radius: 8px;">
+                    ✅ <strong>Orientation support</strong> - Works in any rotation
+                </li>
+            </ul>
+        </div>
+        
+        <div class="demo-section" style="text-align: center;">
+            <h2>🚀 Try the Main App</h2>
+            <p style="color: #666; margin-bottom: 20px;">
+                Experience the fully responsive Calculator Vault App!
+            </p>
+            <a href="index.html" style="display: inline-block; padding: 15px 30px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 10px; font-weight: bold;">
+                Open Calculator Vault →
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        function updateDeviceInfo() {
+            const width = window.innerWidth;
+            const height = window.innerHeight;
+            
+            // Update screen dimensions
+            document.getElementById('screen-width').textContent = width + 'px';
+            document.getElementById('screen-height').textContent = height + 'px';
+            
+            // Determine device type
+            let deviceType = 'Desktop';
+            let breakpoint = 'desktop';
+            let breakpointText = '🖥️ Desktop (≥ 1025px)';
+            
+            if (width <= 480) {
+                deviceType = 'Mobile';
+                breakpoint = 'mobile';
+                breakpointText = '📱 Mobile Portrait (≤ 480px)';
+            } else if (width <= 768) {
+                deviceType = 'Mobile/Tablet';
+                breakpoint = 'tablet';
+                breakpointText = '📱 Mobile Landscape (481-768px)';
+            } else if (width <= 1024) {
+                deviceType = 'Tablet';
+                breakpoint = 'tablet';
+                breakpointText = '📲 Tablet (769-1024px)';
+            } else if (width >= 1440) {
+                deviceType = 'Large Desktop';
+                breakpointText = '🖥️ Large Desktop (≥ 1440px)';
+            }
+            
+            document.getElementById('device-type').textContent = deviceType;
+            
+            // Update orientation
+            const orientation = width > height ? 'Landscape' : 'Portrait';
+            document.getElementById('orientation').textContent = orientation;
+            
+            // Update breakpoint indicator
+            const breakpointEl = document.getElementById('breakpoint');
+            breakpointEl.className = 'breakpoint-indicator ' + breakpoint;
+            document.getElementById('breakpoint-text').textContent = breakpointText;
+        }
+        
+        // Update on load
+        updateDeviceInfo();
+        
+        // Update on resize
+        window.addEventListener('resize', updateDeviceInfo);
+        
+        // Update on orientation change
+        window.addEventListener('orientationchange', function() {
+            setTimeout(updateDeviceInfo, 100);
+        });
+    </script>
+</body>
+</html>

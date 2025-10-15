@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Google Identity Services -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+    <!-- Calculator UI -->
+    <div id="calculator-ui" class="container active">
+        <div class="calculator">
+            <div class="display" id="display">0</div>
+            <div class="buttons">
+                <button class="btn btn-clear" onclick="clearDisplay()">C</button>
+                <button class="btn btn-operator" onclick="appendOperator('/')">/</button>
+                <button class="btn btn-operator" onclick="appendOperator('*')">×</button>
+                <button class="btn btn-operator" onclick="deleteChar()">⌫</button>
+                
+                <button class="btn" onclick="appendNumber('7')">7</button>
+                <button class="btn" onclick="appendNumber('8')">8</button>
+                <button class="btn" onclick="appendNumber('9')">9</button>
+                <button class="btn btn-operator" onclick="appendOperator('-')">-</button>
+                
+                <button class="btn" onclick="appendNumber('4')">4</button>
+                <button class="btn" onclick="appendNumber('5')">5</button>
+                <button class="btn" onclick="appendNumber('6')">6</button>
+                <button class="btn btn-operator" onclick="appendOperator('+')">+</button>
+                
+                <button class="btn" onclick="appendNumber('1')">1</button>
+                <button class="btn" onclick="appendNumber('2')">2</button>
+                <button class="btn" onclick="appendNumber('3')">3</button>
+                <button class="btn btn-equals" onclick="calculate()" style="grid-row: span 2;">=</button>
+                
+                <button class="btn" onclick="appendNumber('0')" style="grid-column: span 2;">0</button>
+                <button class="btn" onclick="appendNumber('.')">.</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vault UI -->
+    <div id="vault-ui" class="container">
+        <div class="vault">
+            <div class="vault-header">
+                <h2>🔒 Secure Vault</h2>
+                <button class="btn-close" onclick="lockVault()">Lock</button>
+            </div>
+            
+            <div class="vault-tabs">
+                <button class="tab-btn active" onclick="switchTab('files')">Files</button>
+                <button class="tab-btn" onclick="switchTab('apps')">Apps</button>
+                <button class="tab-btn" onclick="switchTab('settings')">Settings</button>
+            </div>
+
+            <!-- Files Tab -->
+            <div id="files-tab" class="tab-content active">
+                <div class="action-buttons">
+                    <button class="btn-action" onclick="importMultipleFilesHandler()">
+                        <span>📁</span> Import Files (Multiple)
+                    </button>
+                    <button class="btn-action" onclick="showStorageInfo()" style="background: #51cf66;">
+                        <span>💾</span> Storage Info
+                    </button>
+                    <button class="btn-action" onclick="exportAllFiles()" style="background: #ffa94d;">
+                        <span>📤</span> Export All
+                    </button>
+                    <input type="file" id="file-input" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.txt,.zip,.rar" style="display: none;" onchange="handleFileSelect(event)">
+                </div>
+                
+                <div style="background: #f9f9ff; border-left: 4px solid #667eea; border-radius: 8px; padding: 12px; margin-bottom: 15px;">
+                    <p style="margin: 0; color: #667eea; font-size: 0.85em;">
+                        💡 <strong>Tip:</strong> You can select multiple files at once! Hold Ctrl (Windows) or Cmd (Mac) to select multiple files, or use Shift to select a range.
+                    </p>
+                </div>
+                
+                <div class="vault-list" id="file-list">
+                    <p class="empty-message">No hidden files yet</p>
+                </div>
+            </div>
+
+            <!-- Apps Tab -->
+            <div id="apps-tab" class="tab-content">
+                <div class="action-buttons">
+                    <button class="btn-action" onclick="showAppSelector()">
+                        <span>📱</span> Hide App
+                    </button>
+                </div>
+                
+                <div class="vault-list" id="app-list">
+                    <p class="empty-message">No hidden apps yet</p>
+                </div>
+            </div>
+
+            <!-- Settings Tab -->
+            <div id="settings-tab" class="tab-content">
+                <div class="settings-container">
+                    <h3 style="margin-bottom: 20px; color: #333;">⚙️ Vault Settings</h3>
+                    
+                    <!-- Profile Settings -->
+                    <div class="settings-section">
+                        <div class="settings-header">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">👤 Profile Settings</h4>
+                                <p style="margin: 0; color: #666; font-size: 0.9em;">Customize your profile picture and name</p>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-content">
+                            <div class="profile-editor">
+                                <div class="profile-picture-section">
+                                    <div class="profile-pic-wrapper">
+                                        <img id="profile-picture-preview" src="" alt="Profile" class="profile-picture" />
+                                        <div class="profile-pic-overlay">
+                                            <label for="profile-picture-input" class="profile-pic-label">
+                                                <span>📷</span>
+                                                <span>Change Photo</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <input type="file" id="profile-picture-input" accept="image/*" style="display: none;" onchange="handleProfilePictureChange(event)" />
+                                </div>
+                                
+                                <div class="profile-info-section">
+                                    <div class="form-group" style="margin-bottom: 15px;">
+                                        <label>Display Name</label>
+                                        <input type="text" id="profile-name-input" placeholder="Enter your name" class="profile-input" />
+                                    </div>
+                                    
+                                    <div class="profile-actions">
+                                        <button class="btn-action" onclick="saveProfileChanges()" style="background: #667eea; margin-right: 10px;">
+                                            <span>✔️</span> Save Changes
+                                        </button>
+                                        <button class="btn-action" onclick="resetProfileChanges()" style="background: #ffa94d;">
+                                            <span>🔄</span> Reset
+                                        </button>
+                                    </div>
+                                    
+                                    <div class="profile-options" style="margin-top: 15px;">
+                                        <button class="btn-secondary" onclick="removeProfilePicture()" style="background: #ff6b6b; color: white; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-size: 0.9em;">
+                                            <span>🗑️</span> Remove Picture
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Passcode Settings -->
+                    <div class="settings-section">
+                        <div class="settings-header">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">🔢 Calculator Passcode</h4>
+                                <p style="margin: 0; color: #666; font-size: 0.9em;">Change the code to access your vault</p>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-content">
+                            <div class="passcode-display">
+                                <span style="color: #999;">Current Passcode:</span>
+                                <strong id="current-passcode-display" style="color: #667eea; font-size: 1.2em; margin-left: 10px;">****</strong>
+                                <button class="btn-icon" onclick="togglePasscodeVisibility()" style="margin-left: 10px;">👁️</button>
+                            </div>
+                            
+                            <button class="btn-action" onclick="showChangePasscodeModal()" style="margin-top: 15px;">
+                                <span>🔑</span> Change Passcode
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Account Settings -->
+                    <div class="settings-section">
+                        <div class="settings-header">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">👤 Account Information</h4>
+                                <p style="margin: 0; color: #666; font-size: 0.9em;">Your account details</p>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-content" id="account-info">
+                            <div class="info-row">
+                                <span class="info-label">Name:</span>
+                                <span class="info-value" id="user-name">Loading...</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Email:</span>
+                                <span class="info-value" id="user-email">Loading...</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Provider:</span>
+                                <span class="info-value" id="user-provider">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Security Settings -->
+                    <div class="settings-section">
+                        <div class="settings-header">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">🛡️ Security</h4>
+                                <p style="margin: 0; color: #666; font-size: 0.9em;">Security and privacy options</p>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-content">
+                            <div class="setting-item">
+                                <label class="setting-label">
+                                    <input type="checkbox" id="auto-lock" onchange="toggleAutoLock(this.checked)">
+                                    <span>Auto-lock vault after 5 minutes</span>
+                                </label>
+                            </div>
+                            
+                            <div class="setting-item">
+                                <label class="setting-label">
+                                    <input type="checkbox" id="show-passcode-hint" onchange="togglePasscodeHint(this.checked)">
+                                    <span>Show passcode hint on calculator</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Data Management -->
+                    <div class="settings-section">
+                        <div class="settings-header">
+                            <div>
+                                <h4 style="margin: 0 0 5px 0; color: #667eea;">💾 Data Management</h4>
+                                <p style="margin: 0; color: #666; font-size: 0.9em;">Backup and restore options</p>
+                            </div>
+                        </div>
+                        
+                        <div class="settings-content">
+                            <button class="btn-action" onclick="exportData()" style="background: #51cf66; margin-bottom: 10px;">
+                                <span>📤</span> Export Vault Data
+                            </button>
+                            
+                            <button class="btn-action" onclick="importData()" style="background: #ffa94d; margin-bottom: 10px;">
+                                <span>📥</span> Import Vault Data
+                            </button>
+                            
+                            <button class="btn-action" onclick="clearAllData()" style="background: #ff6b6b;">
+                                <span>🗑️</span> Clear All Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Change Passcode Modal -->
+    <div id="change-passcode-modal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 20px;">🔑 Change Calculator Passcode</h3>
+            
+            <div class="form-group">
+                <label>Current Passcode</label>
+                <input type="password" id="current-passcode" placeholder="Enter current passcode" maxlength="10" />
+            </div>
+            
+            <div class="form-group">
+                <label>New Passcode</label>
+                <input type="password" id="new-passcode" placeholder="Enter new passcode (numbers only)" maxlength="10" />
+                <small style="color: #666; font-size: 0.85em;">Use 4-10 digits for best security</small>
+            </div>
+            
+            <div class="form-group">
+                <label>Confirm New Passcode</label>
+                <input type="password" id="confirm-passcode" placeholder="Re-enter new passcode" maxlength="10" />
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn-primary" onclick="changePasscode()" style="flex: 1;">
+                    Change Passcode
+                </button>
+                <button class="btn-cancel" onclick="closeChangePasscodeModal()" style="flex: 1;">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Selector Modal -->
+    <div id="app-selector-modal" class="modal">
+        <div class="modal-content">
+            <h3>Select App to Hide</h3>
+            <div id="available-apps" class="app-grid"></div>
+            <button class="btn-cancel" onclick="closeAppSelector()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Profile Picture Crop Modal -->
+    <div id="profile-crop-modal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <h3 style="margin-bottom: 20px;">🖼️ Adjust Profile Picture</h3>
+            
+            <div id="crop-preview-container" style="text-align: center; margin-bottom: 20px;">
+                <img id="crop-preview-image" src="" alt="Preview" style="max-width: 100%; max-height: 400px; border-radius: 10px;" />
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; margin-bottom: 8px; color: #333; font-weight: 600;">Zoom</label>
+                <input type="range" id="zoom-slider" min="100" max="200" value="100" style="width: 100%;" oninput="updateCropZoom(this.value)" />
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-primary" onclick="applyCropAndSave()" style="flex: 1;">
+                    ✔️ Apply
+                </button>
+                <button class="btn-cancel" onclick="closeCropModal()" style="flex: 1;">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- First Time Passcode Setup Modal -->
+    <div id="first-time-passcode-modal" class="modal">
+        <div class="modal-content" style="max-width: 500px;">
+            <div style="text-align: center; margin-bottom: 25px;">
+                <div style="font-size: 4em; margin-bottom: 15px;">🔐</div>
+                <h2 style="color: #333; margin-bottom: 10px;">Set Your Vault Passcode</h2>
+                <p style="color: #666; font-size: 0.95em;">Choose a secret passcode to protect your vault</p>
+            </div>
+            
+            <div style="background: #f9f9ff; border-left: 4px solid #667eea; border-radius: 8px; padding: 15px; margin-bottom: 25px;">
+                <p style="margin: 0; color: #667eea; font-size: 0.9em;">
+                    💡 <strong>How it works:</strong> Enter this passcode on the calculator and press = to access your vault.
+                </p>
+            </div>
+            
+            <div class="form-group">
+                <label>Create Your Passcode</label>
+                <input type="password" id="first-passcode" placeholder="Enter 4-10 digits" maxlength="10" style="font-size: 1.2em; letter-spacing: 3px; text-align: center;" />
+                <small style="color: #666; font-size: 0.85em; display: block; margin-top: 5px;">
+                    • Must be 4-10 digits long<br>
+                    • Use numbers only (0-9)
+                </small>
+            </div>
+            
+            <div class="form-group">
+                <label>Confirm Your Passcode</label>
+                <input type="password" id="first-passcode-confirm" placeholder="Re-enter passcode" maxlength="10" style="font-size: 1.2em; letter-spacing: 3px; text-align: center;" />
+            </div>
+            
+            <div style="background: #fff5f5; border-left: 4px solid #ff6b6b; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+                <p style="margin: 0; color: #ff6b6b; font-size: 0.85em;">
+                    ⚠️ <strong>Important:</strong> Remember this passcode! You'll need it to access your vault every time.
+                </p>
+            </div>
+            
+            <button class="btn-primary" onclick="saveFirstTimePasscode()" style="width: 100%; padding: 15px; font-size: 1.1em;">
+                🔒 Set Passcode & Continue
+            </button>
+        </div>
+    </div>
+
+    <script src="calculator.js"></script>
+    <script src="crypto.js"></script>
+    <script src="storage.js"></script>
+    <script src="auth.js"></script>
+    <script src="vault.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

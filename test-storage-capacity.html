@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Storage Capacity Test - 1000 Items</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .test-section {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .test-section h2 {
+            color: #333;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 5px;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 30px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #51cf66, #40c057);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .progress-fill.warning {
+            background: linear-gradient(90deg, #ffd43b, #ffc107);
+        }
+        .progress-fill.danger {
+            background: linear-gradient(90deg, #ff6b6b, #f03e3e);
+        }
+        .log {
+            background: #1e1e1e;
+            color: #00ff00;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        .log-entry {
+            margin: 5px 0;
+        }
+        .success { color: #51cf66; }
+        .error { color: #ff6b6b; }
+        .warning { color: #ffd43b; }
+        .info { color: #74c0fc; }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 15px;
+                border-radius: 15px;
+            }
+            
+            h1 {
+                font-size: 1.5em;
+                margin-bottom: 20px;
+            }
+            
+            .test-section {
+                padding: 15px;
+            }
+            
+            .test-section h2 {
+                font-size: 1.1em;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 10px;
+            }
+            
+            .stat-card {
+                padding: 10px;
+            }
+            
+            .stat-value {
+                font-size: 1.5em;
+            }
+            
+            .stat-label {
+                font-size: 0.8em;
+            }
+            
+            button {
+                width: 100%;
+                margin: 5px 0;
+                padding: 12px 15px;
+            }
+            
+            .log {
+                font-size: 0.8em;
+                max-height: 200px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.2em;
+            }
+            
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .stat-value {
+                font-size: 1.3em;
+            }
+            
+            .progress-bar {
+                height: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Storage Capacity Test - 1000 Items</h1>
+        
+        <div class="test-section">
+            <h2>📊 Current Storage Status</h2>
+            <div class="stats" id="stats">
+                <div class="stat-card">
+                    <div class="stat-label">Items Stored</div>
+                    <div class="stat-value" id="item-count">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Available Slots</div>
+                    <div class="stat-value" id="available-slots">1000</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Capacity Used</div>
+                    <div class="stat-value" id="capacity-percent">0%</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Size</div>
+                    <div class="stat-value" id="total-size">0 KB</div>
+                </div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%">0%</div>
+            </div>
+        </div>
+
+        <div class="test-section">
+            <h2>🧪 Test Operations</h2>
+            <button onclick="testAddFiles(10)">Add 10 Files</button>
+            <button onclick="testAddFiles(50)">Add 50 Files</button>
+            <button onclick="testAddFiles(100)">Add 100 Files</button>
+            <button onclick="testAddFiles(500)">Add 500 Files</button>
+            <button onclick="testBatchAdd()">Fill to 1000 (Batch)</button>
+            <br>
+            <button onclick="refreshStats()">🔄 Refresh Stats</button>
+            <button onclick="optimizeStorage()" style="background: #51cf66;">🔧 Optimize</button>
+            <button onclick="clearAll()" style="background: #ff6b6b;">🗑️ Clear All</button>
+        </div>
+
+        <div class="test-section">
+            <h2>📋 Test Log</h2>
+            <div class="log" id="log"></div>
+        </div>
+    </div>
+
+    <script src="crypto.js"></script>
+    <script src="storage.js"></script>
+    <script>
+        let testCount = 0;
+
+        function log(message, type = 'info') {
+            const logDiv = document.getElementById('log');
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            entry.textContent = `[${timestamp}] ${message}`;
+            logDiv.insertBefore(entry, logDiv.firstChild);
+        }
+
+        async function refreshStats() {
+            try {
+                const stats = await getStorageStats();
+                const count = await getItemCount();
+                
+                document.getElementById('item-count').textContent = stats.totalFiles;
+                document.getElementById('available-slots').textContent = stats.availableSlots;
+                document.getElementById('capacity-percent').textContent = stats.percentFull + '%';
+                document.getElementById('total-size').textContent = stats.formattedSize;
+                
+                const progressFill = document.getElementById('progress-fill');
+                progressFill.style.width = stats.percentFull + '%';
+                progressFill.textContent = stats.percentFull + '%';
+                
+                // Color coding
+                progressFill.className = 'progress-fill';
+                if (stats.percentFull > 80) {
+                    progressFill.className = 'progress-fill danger';
+                } else if (stats.percentFull > 60) {
+                    progressFill.className = 'progress-fill warning';
+                }
+                
+                log(`Stats refreshed: ${stats.totalFiles}/1000 items (${stats.percentFull}%)`, 'success');
+            } catch (error) {
+                log(`Failed to refresh stats: ${error.message}`, 'error');
+            }
+        }
+
+        async function testAddFiles(count) {
+            log(`Starting test: Adding ${count} files...`, 'info');
+            const startTime = Date.now();
+            
+            try {
+                const files = [];
+                for (let i = 0; i < count; i++) {
+                    // Create test file data
+                    const fileName = `test-file-${++testCount}.txt`;
+                    const content = `This is test file #${testCount} created at ${new Date().toISOString()}`;
+                    const encryptedData = encryptFile(new TextEncoder().encode(content));
+                    
+                    files.push({
+                        fileName: fileName,
+                        fileType: 'text/plain',
+                        size: content.length,
+                        encryptedData: Array.from(encryptedData),
+                        dateAdded: new Date().toISOString(),
+                        originalPath: `/test/${fileName}`,
+                        lastModified: Date.now()
+                    });
+                }
+                
+                // Use batch save for better performance
+                const results = await saveMultipleToDeviceStorage(files);
+                const elapsed = ((Date.now() - startTime) / 1000).toFixed(2);
+                
+                const successCount = results.filter(r => r.success).length;
+                log(`✅ Added ${successCount}/${count} files in ${elapsed}s`, 'success');
+                
+                await refreshStats();
+            } catch (error) {
+                log(`❌ Failed to add files: ${error.message}`, 'error');
+            }
+        }
+
+        async function testBatchAdd() {
+            const stats = await getStorageStats();
+            const remaining = 1000 - stats.totalFiles;
+            
+            if (remaining <= 0) {
+                log('Storage is already full!', 'warning');
+                return;
+            }
+            
+            if (!confirm(`Add ${remaining} files to fill storage to 1000 items?`)) {
+                return;
+            }
+            
+            log(`Filling storage with ${remaining} files...`, 'info');
+            
+            // Add in batches of 50 for better performance
+            const batchSize = 50;
+            let added = 0;
+            
+            while (added < remaining) {
+                const toAdd = Math.min(batchSize, remaining - added);
+                await testAddFiles(toAdd);
+                added += toAdd;
+                log(`Progress: ${added}/${remaining} files added`, 'info');
+            }
+            
+            log(`🎉 Storage filled! Total: 1000 items`, 'success');
+        }
+
+        async function clearAll() {
+            if (!confirm('Delete all files from storage?')) {
+                return;
+            }
+            
+            log('Clearing all storage...', 'warning');
+            
+            try {
+                await clearDeviceStorageCache();
+                testCount = 0;
+                log('✅ All data cleared', 'success');
+                await refreshStats();
+            } catch (error) {
+                log(`❌ Failed to clear storage: ${error.message}`, 'error');
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('load', async () => {
+            log('Initializing storage test...', 'info');
+            
+            // Wait for storage to initialize
+            setTimeout(async () => {
+                await refreshStats();
+                log('✅ Ready to test! Storage capacity: 1000 items', 'success');
+            }, 1000);
+        });
+
+        // Auto-refresh every 5 seconds
+        setInterval(refreshStats, 5000);
+    </script>
+</body>
+</html>
